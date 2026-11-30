@@ -5,7 +5,7 @@ import { useCatalog } from "../../hooks/useCatalog";
 
 export default function Catalog() {
   const { catalogTitle, categories } = data.variantA;
-  const { filters, setFilters } = useCatalog();
+  const { filters, setFilters, products } = useCatalog();
 
   return (
     <section>
@@ -18,6 +18,8 @@ export default function Catalog() {
           filters={filters}
           onFiltersChange={setFilters}
         />
+        <p className={styles.summary}>Найдено товаров: {products.length}</p>
+        {/* TODO: Product List and Product card */}
       </div>
     </section>
   );

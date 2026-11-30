@@ -22,6 +22,7 @@ export default function Search({
     <div className={styles.filterBar}>
       <div className={styles.search}>
         <input
+          className={styles.input}
           type="search"
           value={filters.search}
           onChange={(event) => updateFilter("search", event.target.value)}
@@ -30,6 +31,7 @@ export default function Search({
         />
       </div>
       <select
+        aria-label="Выберите категорию"
         className={styles.select}
         value={filters.categoryId}
         onChange={(e) =>
