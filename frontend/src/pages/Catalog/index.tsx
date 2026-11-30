@@ -1,13 +1,23 @@
 import styles from "./styles/index.module.css";
 import data from "../../data/mockData.json";
+import Search from "./components/Search";
+import { useCatalog } from "../../hooks/useCatalog";
 
 export default function Catalog() {
-  const { catalogTitle } = data.variantA;
+  const { catalogTitle, categories } = data.variantA;
+  const { filters, setFilters } = useCatalog();
+
   return (
     <section>
       <div className={styles.container}>
-        <h1>{catalogTitle}</h1>
-        
+        <div className={styles.pageBar}>
+          <h1>{catalogTitle}</h1>
+        </div>
+        <Search
+          categories={categories}
+          filters={filters}
+          onFiltersChange={setFilters}
+        />
       </div>
     </section>
   );
