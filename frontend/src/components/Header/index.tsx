@@ -1,43 +1,48 @@
-import { useState } from "react";
 import styles from "./styles/index.module.css";
 import logo from "../../assets/logo.png";
-import data from "../../data/mockData.json";
+import { Link } from "react-router-dom";
+import type { User } from "../../types";
 
-export default function Header() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const { companyName } = data.variantA;
+interface HeaderProps {
+  companyName: string;
+  user: User | null;
+  onLogout: () => void;
+}
 
-  function handleLogin() {
-    setIsLoggedIn(true);
-  }
-
-  function handleLogout() {
-    setIsLoggedIn(false);
-  }
-
+export default function Header({ companyName, user, onLogout }: HeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.container}>
         <div className={styles.brand}>
-          <a href="/catalog">
+          <Link to="/catalog">
             <img src={logo} alt="Логотип" />
-          </a>
-          <a href="/catalog">
-            <span>{companyName}</span>
-          </a>
+          </Link>
+          <Link to="/catalog" className={styles.navLink}>
+            <span className={styles.brandTitle}>{companyName}</span>
+          </Link>
         </div>
         <nav className={styles.nav}>
-          {/* <span></span> */}
-          <a className={styles.navLink} href="">
+          {user && (
+            <div className={styles.userBadge}>
+              <div className={styles.userFio}>{user.full_name}</div>
+              <div className={styles.userRole}>{user.role_name}</div>
+            </div>
+          )}
+          <Link to={user ? "/orders" : "/login"} className={styles.navLink}>
             Заказы
-          </a>
-          <a
-            className={styles.navLink}
-            href=""
-            onClick={isLoggedIn ? handleLogout : handleLogin}
-          >
-            {isLoggedIn ? "Выйти" : "Войти"}
-          </a>
+          </Link>
+          {user ? (
+            <button
+              className={`${styles.btn} ${styles.btnPrimary}`}
+              onClick={onLogout}
+            >
+              Выйти
+            </button>
+          ) : (
+            <Link to="/login" className={styles.navLink}>
+              Войти
+            </Link>
+          )}
         </nav>
       </div>
     </header>
