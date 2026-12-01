@@ -1,0 +1,75 @@
+.productCard {
+  display: grid;
+  grid-template-columns: 180px 1fr 170px;
+  gap: 18px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+.productCard:hover {
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.productCard.lowStock {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+
+.productThumb {
+  width: 180px;
+  height: 125px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #f1f5f9;
+}
+
+.productTitle {
+  text-align: start;
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.productMeta {
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+.productPriceCol {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.priceCurrent {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.priceOld {
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.discountBadge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn);
+}
