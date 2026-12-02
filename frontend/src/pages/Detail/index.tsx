@@ -50,16 +50,18 @@ export default function ProductDetail({
 
   return (
     <div className={styles.panel}>
-      <div className={styles.pageBar}>
-        <h1>Карточка товара</h1>
+      <div className={styles.container}>
+        <div className={styles.pageBar}>
+          <h1>Карточка товара</h1>
+        </div>
+        <button
+          className={styles.btn}
+          type="button"
+          onClick={() => navigate("/catalog")}
+        >
+          Назад
+        </button>
       </div>
-      <button
-        className={styles.btn}
-        type="button"
-        onClick={() => navigate("/catalog")}
-      >
-        Назад
-      </button>
 
       <div className={styles.detailGrid}>
         <img
@@ -68,7 +70,7 @@ export default function ProductDetail({
           className={styles.detailImage}
         />
 
-        <div>
+        <div className={styles.content}>
           <h2 className={styles.productTitle}>
             {product.manufacturer_name} | {product.name}
           </h2>
@@ -131,7 +133,7 @@ export default function ProductDetail({
                 <input
                   id="quantity-input"
                   inputMode="numeric"
-                  className={`${styles.input} ${styles.quantityInput}`}
+                  className={`${styles.input} ${styles.qtyInput}`}
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
                   disabled={!user}
