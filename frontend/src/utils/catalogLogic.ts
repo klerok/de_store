@@ -1,4 +1,10 @@
-import type { Category, EnrichedProduct, Order, Product } from "../types";
+import type {
+  Category,
+  EnrichedProduct,
+  Order,
+  Product,
+  DraftItem,
+} from "../types";
 
 export function hasOrdersInPreviousMonth(
   productId: number,
@@ -20,6 +26,10 @@ export function hasOrdersInPreviousMonth(
     }
     return order.items.some((item) => item.product_id === productId);
   });
+}
+
+export function getItemsTotal(items: DraftItem[]): number {
+  return items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
 }
 
 export function getTotalStock(product: Product): number {
