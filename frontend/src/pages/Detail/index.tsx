@@ -1,20 +1,31 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
-import type { DraftItem, EnrichedProduct, User } from "../../types";
+import type { DraftItem, Product, Category, Order, User } from "../../types";
 import styles from "./styles/index.module.css";
 import placeholder from "../../assets/placeholder.png";
+import { enrichProduct } from "../../utils/catalogLogic";
 
 interface ProductDetailProps {
-  product: EnrichedProduct | undefined;
+  products: Product[];
+  categories: Category[];
+  orders: Order[];
   user: User | null;
   onAddToDraft: (item: DraftItem) => void;
 }
 
 export default function ProductDetail({
-  product,
+  products,
+  categories,
+  orders,
   user,
   onAddToDraft,
 }: ProductDetailProps) {
+  const { id } = useParams();
+  const productRaw = products.find((p) => p.id === Number(id));
+  const product = productRaw
+    ? enrichProduct(productRaw, categories, orders)
+    : undefined;
+
   const [selectedVariantId, setSelectedVariantId] = useState<number | null>(
     null
   );

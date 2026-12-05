@@ -4,6 +4,8 @@ export type NoticeType = "info" | "warning" | "error";
 
 export type SortOrder = "" | "price_asc" | "price_desc";
 
+export type OrderStatus = "new" | "pending" | "completed" | "cancelled";
+
 export interface User {
   id: number;
   login: string;

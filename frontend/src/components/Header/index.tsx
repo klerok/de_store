@@ -28,6 +28,9 @@ export default function Header({ companyName, user, onLogout }: HeaderProps) {
               <div className={styles.userRole}>{user.role_name}</div>
             </div>
           )}
+          <Link to={user ? "/cart" : "/login"} className={styles.navLink}>
+            Корзина
+          </Link>
           <Link to={user ? "/orders" : "/login"} className={styles.navLink}>
             Заказы
           </Link>

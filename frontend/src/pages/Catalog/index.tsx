@@ -2,7 +2,7 @@ import styles from "./styles/index.module.css";
 import data from "../../data/mockData.json";
 import Search from "./components/Search";
 import { useCatalog } from "../../hooks/useCatalog";
-import ProductCard from "./components/ProductCard/ProductCard";
+import ProductCard from "./components/ProductCard";
 import type { Category, Product, Order } from "../../types";
 import { enrichProduct } from "../../utils/catalogLogic";
 
