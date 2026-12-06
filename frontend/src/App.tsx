@@ -104,16 +104,7 @@ function App() {
       <main>
         <Routes>
           <Route path="/" element={<Navigate to="/catalog" replace />} />
-          <Route
-            path="/catalog"
-            element={
-              <Catalog
-                products={products}
-                categories={categories}
-                orders={orders}
-              />
-            }
-          />
+          <Route path="/catalog" element={<Catalog user={user} />} />
           <Route
             path="/login"
             element={<Login users={users} onLogin={handleLogin} />}

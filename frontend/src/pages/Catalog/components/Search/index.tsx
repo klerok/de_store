@@ -33,7 +33,7 @@ export default function Search({
       <select
         aria-label="Выберите категорию"
         className={styles.select}
-        value={filters.categoryId}
+        value={filters.categoryId || "all"}
         onChange={(e) =>
           updateFilter(
             "categoryId",

@@ -140,7 +140,7 @@ export default function ProductDetail({
           {user ? (
             <form className={styles.orderForm} onSubmit={handleSubmit}>
               <div>
-                <label htmlFor="quanitity-input">Количество, пар</label>
+                <label htmlFor="quantity-input">Количество, пар</label>
                 <input
                   id="quantity-input"
                   inputMode="numeric"

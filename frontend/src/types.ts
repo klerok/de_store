@@ -66,7 +66,7 @@ export interface Order {
   user_id: number;
   client_full_name: string;
   order_date: string;
-  status?: string;
+  status?: OrderStatus;
   items: OrderItem[];
 }
 

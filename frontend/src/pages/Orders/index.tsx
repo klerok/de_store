@@ -26,17 +26,16 @@ export default function Orders({
     clients.length > 0 ? String(clients[0].id) : ""
   );
 
-  const visibleOrders = isStaff
-    ? orders
-    : orders
-        .filter((o) => o.user_id === user.id)
-        .slice()
-        .sort((a, b) => {
-          if (a.order_date !== b.order_date) {
-            return b.order_date.localeCompare(a.order_date);
-          }
-          return b.id - a.id;
-        });
+  const visibleOrders = (
+    isStaff ? orders : orders.filter((o) => o.user_id === user.id)
+  )
+    .slice()
+    .sort((a, b) => {
+      if (a.order_date !== b.order_date) {
+        return b.order_date.localeCompare(a.order_date);
+      }
+      return b.id - a.id;
+    });
 
   function handleCreateForClient() {
     const client = clients.find(

@@ -1,48 +1,49 @@
 import styles from "./styles/index.module.css";
-import data from "../../data/mockData.json";
 import Search from "./components/Search";
 import { useCatalog } from "../../hooks/useCatalog";
 import ProductCard from "./components/ProductCard";
-import type { Category, Product, Order } from "../../types";
-import { enrichProduct } from "../../utils/catalogLogic";
+import type { Category, User } from "../../types";
+import { useEffect, useState } from "react";
+import { getCategories } from "../../api/categories";
 
 interface CatalogProps {
-  products: Product[];
-  categories: Category[];
-  orders: Order[];
+  user: User | null;
 }
 
-export default function Catalog({
-  products,
-  categories,
-  orders,
-}: CatalogProps) {
-  const { catalogTitle } = data.variantA;
-  const { filters, setFilters } = useCatalog();
-  const enrichedProducts = products.map((product) =>
-    enrichProduct(product, categories, orders)
-  );
+export default function Catalog({ user }: CatalogProps) {
+  const { filters, setFilters, products, loading, error } = useCatalog();
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    getCategories()
+      .then(setCategories)
+      .catch(() => setCategories([]));
+  }, []);
 
   return (
     <section>
       <div className={styles.container}>
         <div className={styles.pageBar}>
-          <h1>{catalogTitle}</h1>
+          <h1>Каталог товаров</h1>
         </div>
-        <Search
-          categories={categories}
-          filters={filters}
-          onFiltersChange={setFilters}
-        />
-        {enrichedProducts.length === 0 ? (
-          <p className={styles.summary}>Найдено товаров: {enrichedProducts.length}</p>
-        ) : (
-          <div className={styles.catalogList}>
-            {enrichedProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+        {user && (
+          <Search
+            categories={categories}
+            filters={filters}
+            onFiltersChange={setFilters}
+          />
         )}
+        {!loading &&
+          !error &&
+          (products.length === 0 ? (
+            <p>Товаров не найдено</p>
+          ) : (
+            <div>
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          ))}
       </div>
     </section>
   );
