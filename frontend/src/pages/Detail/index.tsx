@@ -1,30 +1,41 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { useState } from "react";
-import type { DraftItem, Product, Category, Order, User } from "../../types";
+import { useEffect, useState } from "react";
+import type { DraftItem, User, EnrichedProduct } from "../../types";
 import styles from "./styles/index.module.css";
 import placeholder from "../../assets/placeholder.png";
-import { enrichProduct } from "../../utils/catalogLogic";
+import { getProductById } from "../../api/products";
 
 interface ProductDetailProps {
-  products: Product[];
-  categories: Category[];
-  orders: Order[];
   user: User | null;
   onAddToDraft: (item: DraftItem) => void;
 }
 
 export default function ProductDetail({
-  products,
-  categories,
-  orders,
   user,
   onAddToDraft,
 }: ProductDetailProps) {
   const { id } = useParams();
-  const productRaw = products.find((p) => p.id === Number(id));
-  const product = productRaw
-    ? enrichProduct(productRaw, categories, orders)
-    : undefined;
+  const [product, setProduct] = useState<EnrichedProduct | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    getProductById(Number(id))
+      .then((data) => {
+        if (!cancelled) setProduct(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Ошибка");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   const [selectedVariantId, setSelectedVariantId] = useState<number | null>(
     null
@@ -34,9 +45,9 @@ export default function ProductDetail({
   const [quantity, setQuantity] = useState("1");
   const navigate = useNavigate();
 
-  if (!product) {
-    return <div>Товар не найден</div>;
-  }
+  if (loading) return <div className={styles.panel}>Загрузка...</div>;
+  if (error) return <div className={styles.panel}>{error}</div>;
+  if (!product) return <div className={styles.panel}>Товар не найден</div>;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

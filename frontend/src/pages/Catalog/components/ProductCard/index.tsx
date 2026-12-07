@@ -26,7 +26,9 @@ export default function ProductCard({ product }: ProductCardProps) {
           </h3>
           <div className={styles.productMeta}>
             <span>Категория: {product.categoryName}</span>
-            <span>Количество: {product.totalStock}</span>
+            <span>
+              Остаток: {product.stockLabel} ({product.totalStock})
+            </span>
             <span>Состав: {product.composition}</span>
           </div>
         </div>

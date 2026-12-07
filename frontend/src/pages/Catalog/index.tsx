@@ -33,12 +33,14 @@ export default function Catalog({ user }: CatalogProps) {
             onFiltersChange={setFilters}
           />
         )}
+        {loading && <p>Загрузка...</p>}
+        {error && <p className={styles.summary}>{error}</p>}
         {!loading &&
           !error &&
           (products.length === 0 ? (
             <p>Товаров не найдено</p>
           ) : (
-            <div>
+            <div className={styles.catalogList}>
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

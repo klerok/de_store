@@ -1,49 +1,93 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Order, OrderStatus, User } from "../../types";
 import styles from "./styles/index.module.css";
 import OrderCard from "./components/OrderCard";
+import { deleteOrder, getOrders, updateOrderStatus } from "../../api/orders";
+import { getUsers } from "../../api/users";
 
 interface OrdersProps {
-  orders: Order[];
   user: User;
-  users: User[];
   onStartOrderForClient: (client: User) => void;
-  onCancelOrder: (orderId: number) => void;
-  onChangeStatus: (orderId: number, newStatus: OrderStatus) => void;
 }
 
-export default function Orders({
-  orders,
-  user,
-  users,
-  onStartOrderForClient,
-  onCancelOrder,
-  onChangeStatus,
-}: OrdersProps) {
-  const isStaff = user.role_code === "manager" || user.role_code === "admin";
-  const clients = users.filter((user) => user.role_code === "client");
-  const [selectedClientId, setSelectedClientId] = useState(
-    clients.length > 0 ? String(clients[0].id) : ""
-  );
+export default function Orders({ user, onStartOrderForClient }: OrdersProps) {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [clients, setClients] = useState<User[]>([]);
+  const [selectedClientId, setSelectedClientId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const visibleOrders = (
-    isStaff ? orders : orders.filter((o) => o.user_id === user.id)
-  )
-    .slice()
-    .sort((a, b) => {
-      if (a.order_date !== b.order_date) {
-        return b.order_date.localeCompare(a.order_date);
-      }
-      return b.id - a.id;
-    });
+  const isStaff = user.role_code === "manager" || user.role_code === "admin";
+  const isAdmin = user.role_code === "admin";
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    getOrders(user.id)
+      .then((data) => {
+        if (!cancelled) setOrders(data);
+      })
+      .catch((e) => {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : "Ошибка загрузки");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    if (isStaff) {
+      getUsers(user.id)
+        .then((list) => {
+          if (cancelled) return;
+          const onlyClients = list.filter((u) => u.role_code === "client");
+          setClients(onlyClients);
+          if (onlyClients.length > 0) {
+            setSelectedClientId(String(onlyClients[0].id));
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setClients([]);
+        });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user.id, isStaff]);
+
+  const visibleOrders = [...orders].sort((a, b) => {
+    if (a.order_date !== b.order_date) {
+      return b.order_date.localeCompare(a.order_date);
+    }
+    return b.id - a.id;
+  });
+
+  async function handleCancelOrder(orderId: number) {
+    const updated = await updateOrderStatus(user.id, orderId, "cancelled");
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
+  }
+
+  async function handleStatus(orderId: number, status: OrderStatus) {
+    const updated = await updateOrderStatus(user.id, orderId, status);
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
+  }
+
+  async function handleDelete(orderId: number) {
+    await deleteOrder(user.id, orderId);
+    setOrders((prev) => prev.filter((o) => o.id !== orderId));
+  }
 
   function handleCreateForClient() {
-    const client = clients.find(
-      (client) => String(client.id) === selectedClientId
-    );
+    const client = clients.find((c) => String(c.id) === selectedClientId);
     if (!client) return;
     onStartOrderForClient(client);
   }
+
+  if (loading) return <p className={styles.panel}>Загрузка...</p>;
+  if (error) return <p className={styles.panel}>{error}</p>;
 
   return (
     <div>
@@ -55,7 +99,7 @@ export default function Orders({
               aria-label="Выбор клиента"
               className={styles.select}
               value={selectedClientId}
-              onChange={(event) => setSelectedClientId(event.target.value)}
+              onChange={(e) => setSelectedClientId(e.target.value)}
             >
               {clients.map((client) => (
                 <option key={client.id} value={String(client.id)}>
@@ -87,8 +131,10 @@ export default function Orders({
             key={order.id}
             order={order}
             canManage={isStaff}
-            onCancelOrder={onCancelOrder}
-            onChangeStatus={onChangeStatus}
+            canDelete={isAdmin}
+            onCancelOrder={handleCancelOrder}
+            onChangeStatus={handleStatus}
+            onDeleteOrder={handleDelete}
           />
         ))
       )}

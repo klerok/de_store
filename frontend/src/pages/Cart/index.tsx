@@ -14,6 +14,7 @@ interface CartProps {
   items: DraftItem[];
   user: User | null;
   targetClient: User | null;
+  confirming: boolean;
   onResetTargetClient: () => void;
   onRemoveItem: (variantId: number) => void;
   onClear: () => void;
@@ -24,6 +25,7 @@ export default function Cart({
   items,
   user,
   targetClient,
+  confirming,
   onResetTargetClient,
   onRemoveItem,
   onClear,
@@ -120,8 +122,9 @@ export default function Cart({
                   type="button"
                   className={`${styles.btn} ${styles.btnPrimary}`}
                   onClick={onConfirm}
+                  disabled={confirming}
                 >
-                  Оформить заказ
+                  {confirming ? "Оформление заказа..." : "Оформить заказ"}
                 </button>
               )}
             </div>

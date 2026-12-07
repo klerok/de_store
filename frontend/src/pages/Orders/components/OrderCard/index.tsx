@@ -17,6 +17,8 @@ interface OrderCardProps {
   canManage: boolean;
   onCancelOrder: (orderId: number) => void;
   onChangeStatus?: (orderId: number, status: OrderStatus) => void;
+  canDelete: boolean;
+  onDeleteOrder: (orderId: number) => void;
 }
 
 export default function OrderCard({
@@ -24,6 +26,8 @@ export default function OrderCard({
   canManage,
   onCancelOrder,
   onChangeStatus,
+  canDelete,
+  onDeleteOrder,
 }: OrderCardProps) {
   const [confirmCancel, setConfirmCancel] = useState(false);
 
@@ -78,6 +82,15 @@ export default function OrderCard({
               onClick={() => setConfirmCancel(true)}
             >
               Отменить заказ
+            </button>
+          )}
+          {canDelete && (
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnDanger}`}
+              onClick={() => onDeleteOrder(order.id)}
+            >
+              Удалить заказ
             </button>
           )}
         </div>

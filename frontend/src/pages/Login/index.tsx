@@ -2,28 +2,33 @@ import { useState } from "react";
 import type { User } from "../../types";
 import styles from "./styles/index.module.css";
 import { useNavigate } from "react-router-dom";
+import { loginByUsername } from "../../api/auth";
 
 const DEMO_LOGINS = ["client1", "manager1", "admin1"];
 
 interface LoginProps {
-  users: User[];
   onLogin: (nextUser: User) => void;
 }
 
-export default function Login({ users, onLogin }: LoginProps) {
+export default function Login({ onLogin }: LoginProps) {
   const [login, setLogin] = useState<string>("");
   const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    const found = users.find((user) => user.login === login.trim());
-    if (!found) {
-      setError("Неверный логин");
-      return;
+    setError("");
+    setLoading(true);
+    try {
+      const next = await loginByUsername(login.trim());
+      onLogin(next);
+      navigate("/catalog");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Не удалось войти");
+    } finally {
+      setLoading(false);
     }
-    onLogin(found);
-    navigate("/catalog");
   }
 
   return (
@@ -59,7 +64,9 @@ export default function Login({ users, onLogin }: LoginProps) {
         <button
           className={`${styles.btn} ${styles.btnPrimary} ${styles.loginSubmit} `}
           type="submit"
+          disabled={loading}
         >
+          {loading ? "Вход..." : "Войти"}
           Войти
         </button>
       </form>
