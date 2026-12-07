@@ -9,8 +9,8 @@ export function useCatalog() {
     sortBy: "",
   });
   const [products, setProducts] = useState<EnrichedProduct[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   function setFilters(next: CatalogFilters) {
     setLoading(true);

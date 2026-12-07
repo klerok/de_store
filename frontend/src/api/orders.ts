@@ -7,8 +7,7 @@ export async function getOrders(userId: number): Promise<Order[]> {
 
 export async function createOrder(
   userId: number,
-  items: DraftItem[],
-  clientUserId?: number
+  items: DraftItem[]
 ): Promise<Order> {
   return apiRequest<Order>("/orders", {
     method: "POST",
@@ -19,7 +18,6 @@ export async function createOrder(
         variantId: item.variant_id,
         quantity: item.quantity,
       })),
-      ...(clientUserId ? { clientUserId } : {}),
     },
   });
 }

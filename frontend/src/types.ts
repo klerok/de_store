@@ -66,22 +66,8 @@ export interface Order {
   user_id: number;
   client_full_name: string;
   order_date: string;
-  status?: OrderStatus;
+  status: OrderStatus;
   items: OrderItem[];
-}
-
-export interface Dataset {
-  companyName: string;
-  catalogTitle: string;
-  users: User[];
-  categories: Category[];
-  products: Product[];
-  orders: Order[];
-}
-
-export interface AppState {
-  products: Product[];
-  orders: Order[];
 }
 
 export interface Notice {

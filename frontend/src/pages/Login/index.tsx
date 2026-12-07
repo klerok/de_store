@@ -19,6 +19,12 @@ export default function Login({ onLogin }: LoginProps) {
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
+
+    if (!login.trim()) {
+      setError("Укажите логин");
+      return;
+    }
+
     setLoading(true);
     try {
       const next = await loginByUsername(login.trim());
@@ -62,12 +68,11 @@ export default function Login({ onLogin }: LoginProps) {
           autoFocus
         />
         <button
-          className={`${styles.btn} ${styles.btnPrimary} ${styles.loginSubmit} `}
+          className={`${styles.btn} ${styles.btnPrimary}`}
           type="submit"
           disabled={loading}
         >
           {loading ? "Вход..." : "Войти"}
-          Войти
         </button>
       </form>
 

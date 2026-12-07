@@ -15,24 +15,6 @@
   text-align: left;
 }
 
-.createBar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.select {
-  flex: 1;
-  min-width: 220px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 0.92rem;
-  background: #ffffff;
-  color: var(--text);
-}
-
 .btn {
   padding: 8px 16px;
   border-radius: 6px;
@@ -62,16 +44,4 @@
 
 .btnPrimary:hover:not(:disabled) {
   background: var(--primary-hover);
-}
-
-@media (max-width: 640px) {
-  .createBar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .select {
-    min-width: 0;
-    width: 100%;
-  }
 }

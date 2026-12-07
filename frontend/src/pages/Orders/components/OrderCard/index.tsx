@@ -30,21 +30,18 @@ export default function OrderCard({
   onDeleteOrder,
 }: OrderCardProps) {
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const status: OrderStatus = (order.status as OrderStatus) ?? "new";
-  const canCancel = status !== "completed" && status !== "cancelled";
+  const status = order.status;
+  const terminal = status === "completed" || status === "cancelled";
+  const canCancel = !canManage && !terminal;
   const total = getItemsTotal(order.items);
-
-  function handleConfirmCancel() {
-    onCancelOrder(order.id);
-    setConfirmCancel(false);
-  }
 
   return (
     <section className={styles.panel}>
       <div className={styles.orderHead}>
         <div>
-          <strong>Заказ №{order.id}</strong>
+          <strong>{canManage ? `Заказ №${order.id}` : `Заказ`}</strong>
           {canManage && (
             <div className={styles.muted}>Клиент: {order.client_full_name}</div>
           )}
@@ -58,6 +55,7 @@ export default function OrderCard({
             <select
               aria-label="status"
               value={status}
+              disabled={terminal}
               className={styles.select}
               onChange={(event) =>
                 onChangeStatus?.(order.id, event.target.value as OrderStatus)
@@ -88,7 +86,7 @@ export default function OrderCard({
             <button
               type="button"
               className={`${styles.btn} ${styles.btnDanger}`}
-              onClick={() => onDeleteOrder(order.id)}
+              onClick={() => setConfirmDelete(true)}
             >
               Удалить заказ
             </button>
@@ -101,14 +99,19 @@ export default function OrderCard({
           notice={{
             type: "warning",
             title: "Подтвердите действие",
-            message: `Вы уверены, что хотите отменить заказ №${order.id}?`,
+            message: canManage
+              ? `Отменить заказ №${order.id}?`
+              : `Отменить заказ от ${order.order_date}?`,
           }}
           onClose={() => setConfirmCancel(false)}
         >
           <button
             type="button"
             className={`${styles.btn} ${styles.btnDanger}`}
-            onClick={handleConfirmCancel}
+            onClick={() => {
+              onCancelOrder(order.id);
+              setConfirmCancel(false);
+            }}
           >
             Да, отменить
           </button>
@@ -116,6 +119,37 @@ export default function OrderCard({
             type="button"
             className={styles.btn}
             onClick={() => setConfirmCancel(false)}
+          >
+            Отмена
+          </button>
+        </NoticeBanner>
+      )}
+
+      {confirmDelete && (
+        <NoticeBanner
+          notice={{
+            type: "warning",
+            title: "Подтвердите действие",
+            message: canManage
+              ? `Удалить заказ №${order.id}? Это действие необратимо.`
+              : `Удалить заказ от ${order.order_date}? Это действие необратимо.`,
+          }}
+          onClose={() => setConfirmDelete(false)}
+        >
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnDanger}`}
+            onClick={() => {
+              onDeleteOrder(order.id);
+              setConfirmDelete(false);
+            }}
+          >
+            Да, удалить
+          </button>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => setConfirmDelete(false)}
           >
             Отмена
           </button>

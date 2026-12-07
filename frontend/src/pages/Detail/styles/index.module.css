@@ -45,13 +45,13 @@
   cursor: not-allowed;
 }
 
-.btn-primary {
+.btnPrimary {
   background: var(--primary);
   border-color: var(--primary);
   color: #ffffff;
 }
 
-.btn-primary:hover:not(:disabled) {
+.btnPrimary:hover:not(:disabled) {
   background: var(--primary-hover);
 }
 
@@ -121,16 +121,22 @@
   margin: 8px 0 14px;
 }
 
-.sizeBtn {
+.sizeButton {
   padding: 6px 12px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: #ffffff;
   cursor: pointer;
+  color: var(--text);
 }
 
-.sizeBtn.active {
+.sizeButtonActive {
   background: #f1f5f9;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.sizeButton:disabled {
   color: #94a3b8;
   text-decoration: line-through;
   cursor: not-allowed;
@@ -144,7 +150,7 @@
 }
 
 .content {
-    text-align: start;
+  text-align: start;
 }
 
 .input,

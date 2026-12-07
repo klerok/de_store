@@ -2,6 +2,7 @@ import styles from "./styles/index.module.css";
 import logo from "../../assets/logo.png";
 import { Link } from "react-router-dom";
 import type { User } from "../../types";
+import { isStaff } from "../../utils/catalogLogic";
 
 interface HeaderProps {
   companyName: string;
@@ -28,9 +29,13 @@ export default function Header({ companyName, user, onLogout }: HeaderProps) {
               <div className={styles.userRole}>{user.role_name}</div>
             </div>
           )}
-          <Link to={user ? "/cart" : "/login"} className={styles.navLink}>
-            Корзина
-          </Link>
+
+          {user && !isStaff(user) && (
+            <Link to="/cart" className={styles.navLink}>
+              Корзина
+            </Link>
+          )}
+
           <Link to={user ? "/orders" : "/login"} className={styles.navLink}>
             Заказы
           </Link>

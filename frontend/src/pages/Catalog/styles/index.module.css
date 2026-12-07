@@ -1,3 +1,12 @@
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+
 .pageBar {
   display: flex;
   align-items: center;
@@ -10,4 +19,13 @@
   margin: 0;
   font-size: 1.45rem;
   color: var(--text);
+}
+
+.catalogList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.summary {
+  color: var(--danger);
 }

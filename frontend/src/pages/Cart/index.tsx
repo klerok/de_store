@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import NoticeBanner from "../../components/NoticeBanner";
 import OrderItemsTable from "../../components/OrderItemsTable";
 import type { DraftItem, User } from "../../types";
-import { getItemsTotal } from "../../utils/catalogLogic";
+import { getItemsTotal, isStaff } from "../../utils/catalogLogic";
 import styles from "./styles/index.module.css";
 
 type PendingCartAction =
@@ -13,9 +13,7 @@ type PendingCartAction =
 interface CartProps {
   items: DraftItem[];
   user: User | null;
-  targetClient: User | null;
   confirming: boolean;
-  onResetTargetClient: () => void;
   onRemoveItem: (variantId: number) => void;
   onClear: () => void;
   onConfirm: () => void;
@@ -24,9 +22,7 @@ interface CartProps {
 export default function Cart({
   items,
   user,
-  targetClient,
   confirming,
-  onResetTargetClient,
   onRemoveItem,
   onClear,
   onConfirm,
@@ -55,22 +51,6 @@ export default function Cart({
 
   return (
     <>
-      {targetClient && (
-        <div className={styles.targetClientBanner}>
-          <span>
-            Оформление заказа для клиента:{" "}
-            <strong>{targetClient.full_name}</strong>
-          </span>
-          <button
-            type="button"
-            className={styles.btn}
-            onClick={onResetTargetClient}
-          >
-            Сбросить
-          </button>
-        </div>
-      )}
-
       <section className={styles.panel}>
         <h2 className={styles.sectionTitle}>Корзина</h2>
 
@@ -117,7 +97,7 @@ export default function Cart({
               <span className={styles.cartTotal}>
                 Итого: {getItemsTotal(items)} ₽
               </span>
-              {user && (
+              {user && !isStaff(user) && (
                 <button
                   type="button"
                   className={`${styles.btn} ${styles.btnPrimary}`}

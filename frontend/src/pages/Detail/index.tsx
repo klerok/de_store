@@ -4,6 +4,7 @@ import type { DraftItem, User, EnrichedProduct } from "../../types";
 import styles from "./styles/index.module.css";
 import placeholder from "../../assets/placeholder.png";
 import { getProductById } from "../../api/products";
+import { isStaff } from "../../utils/catalogLogic";
 
 interface ProductDetailProps {
   user: User | null;
@@ -16,12 +17,12 @@ export default function ProductDetail({
 }: ProductDetailProps) {
   const { id } = useParams();
   const [product, setProduct] = useState<EnrichedProduct | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+
     getProductById(Number(id))
       .then((data) => {
         if (!cancelled) setProduct(data);
@@ -49,9 +50,9 @@ export default function ProductDetail({
   if (error) return <div className={styles.panel}>{error}</div>;
   if (!product) return <div className={styles.panel}>Товар не найден</div>;
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (!product || !selectedVariant) return;
+    if (!user || isStaff(user) || !product || !selectedVariant) return;
 
     const qty = Number(quantity);
     if (!Number.isFinite(qty) || qty <= 0) return;
@@ -112,9 +113,9 @@ export default function ProductDetail({
             <dt>Цена</dt>
             <dd>
               {product.discountPercent > 0 && (
-                <span className={styles.priceOld}>{product.base_price}</span>
+                <span className={styles.priceOld}>{product.base_price} ₽</span>
               )}{" "}
-              <strong>{product.discountedPrice}</strong>{" "}
+              <strong>{product.discountedPrice} ₽</strong>{" "}
               {product.discountPercent > 0 ? (
                 <span className={styles.discountBadge}>
                   Скидка -{product.discountPercent}%
@@ -137,7 +138,7 @@ export default function ProductDetail({
                   type="button"
                   className={
                     selected
-                      ? `${styles.sizeButton} ${styles.active}`
+                      ? `${styles.sizeButton} ${styles.sizeButtonActive}`
                       : styles.sizeButton
                   }
                   disabled={!user || available <= 0}
@@ -148,7 +149,15 @@ export default function ProductDetail({
               );
             })}
           </div>
-          {user ? (
+          {!user ? (
+            <div className={styles.fieldHint}>
+              Войдите в систему, чтобы добавить товар в корзину
+            </div>
+          ) : isStaff(user) ? (
+            <div className={styles.fieldHint}>
+              Оформление доступно только клиентам
+            </div>
+          ) : (
             <form className={styles.orderForm} onSubmit={handleSubmit}>
               <div>
                 <label htmlFor="quantity-input">Количество, пар</label>
@@ -164,15 +173,11 @@ export default function ProductDetail({
               <button
                 className={`${styles.btn} ${styles.btnPrimary}`}
                 type="submit"
-                disabled={!user || selectedVariantId === null}
+                disabled={selectedVariantId === null}
               >
                 Добавить в корзину
               </button>
             </form>
-          ) : (
-            <div className={styles.fieldHint}>
-              Войдите в систему, чтобы добавить товар в корзину
-            </div>
           )}
         </div>
       </div>

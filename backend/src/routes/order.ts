@@ -10,6 +10,7 @@ import {
 import { requireUser, type AuthedRequest } from "../middleware/requireUser";
 import { getProductDiscount } from "../utils/discount";
 import type { OrderStatus } from "../types/models";
+import { error } from "node:console";
 
 const router = Router();
 
@@ -53,6 +54,13 @@ router.get("/", async (req, res) => {
 router.post("/", async (req, res) => {
   try {
     const { user } = req as unknown as AuthedRequest;
+    const orderOwner = user;
+
+    if (user.role_code !== "client") {
+      res.status(403).json({ error: "Оформление доступно только клиентам" });
+      return;
+    }
+
     const items = Array.isArray(req.body?.items) ? req.body.items : null;
 
     if (!items || items.length === 0) {
@@ -60,23 +68,6 @@ router.post("/", async (req, res) => {
         error: "Передайте items: [{ productId, variantId, quantity }]",
       });
       return;
-    }
-
-    let orderOwner = user;
-    const clientUserId = req.body?.clientUserId
-      ? Number(req.body.clientUserId)
-      : null;
-
-    if (
-      clientUserId &&
-      (user.role_code === "manager" || user.role_code === "admin")
-    ) {
-      const client = await User.findByPk(clientUserId);
-      if (!client || client.role_code !== "client") {
-        res.status(400).json({ error: "Укажите существующего клиента" });
-        return;
-      }
-      orderOwner = client;
     }
 
     const created = await sequelize.transaction(async (t) => {
@@ -221,11 +212,9 @@ router.patch("/:id", async (req, res) => {
     }
 
     if (order.status === "cancelled" || order.status === "completed") {
-      res
-        .status(400)
-        .json({
-          error: "Нельзя изменить статус завершённого или отменённого заказа",
-        });
+      res.status(400).json({
+        error: "Нельзя изменить статус завершённого или отменённого заказа",
+      });
       return;
     }
 

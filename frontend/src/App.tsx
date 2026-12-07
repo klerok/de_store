@@ -1,7 +1,13 @@
 import "./App.css";
 import Header from "./components/Header";
 import Catalog from "./pages/Catalog";
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import Login from "./pages/Login";
 import ProductDetail from "./pages/Detail";
 import Cart from "./pages/Cart";
@@ -11,42 +17,23 @@ import { useState } from "react";
 import { useCart } from "./hooks/useCart";
 import { loadUser, saveUser } from "./utils/storage";
 import { createOrder } from "./api/orders";
-import type { Notice, User } from "./types";
+import type { DraftItem, Notice, User } from "./types";
+import { isStaff } from "./utils/catalogLogic";
+
+function ProductDetailRoute({
+  user,
+  onAddToDraft,
+}: {
+  user: User | null;
+  onAddToDraft: (item: DraftItem) => void;
+}) {
+  const { id } = useParams();
+  return <ProductDetail key={id} user={user} onAddToDraft={onAddToDraft} />;
+}
 
 function App() {
-  // const { categories, companyName } = data.variantA;
-  // const users = data.variantA.users as User[];
-  // const [orders, setOrders] = useState<Order[]>(
-  //   data.variantA.orders.map((o) => ({ ...o, status: "new" }))
-  // );
-  // const [products, setProducts] = useState<Product[]>(
-  //   data.variantA.products as Product[]
-  // );
-
-  // function handleStartOrderForClient(client: User) {
-  //   setTargetClient(client);
-  //   navigate("/catalog");
-  // }
-
-  // function handleChangeStatus(orderId: number, newStatus: OrderStatus) {
-  //   setOrders((prev) =>
-  //     prev.map((order) =>
-  //       order.id === orderId ? { ...order, status: newStatus } : order
-  //     )
-  //   );
-  // }
-
-  // function handleCancelOrder(orderId: number) {
-  //   handleChangeStatus(orderId, "cancelled");
-  // }
-
-  // function handleResetTargetClient() {
-  //   setTargetClient(null);
-  // }
-
   const { addToDraft, draftItems, removeFromDraft, clearDraft } = useCart();
   const [user, setUser] = useState<User | null>(() => loadUser());
-  const [targetClient, setTargetClient] = useState<User | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [confirming, setConfirming] = useState(false);
   const navigate = useNavigate();
@@ -59,17 +46,15 @@ function App() {
   function handleLogout() {
     setUser(null);
     saveUser(null);
-    setTargetClient(null);
     clearDraft();
   }
 
   async function handleConfirm() {
-    if (!user || draftItems.length === 0 || confirming) return;
+    if (!user || isStaff(user) || draftItems.length === 0 || confirming) return;
     setConfirming(true);
     try {
-      await createOrder(user.id, draftItems, targetClient?.id);
+      await createOrder(user.id, draftItems);
       clearDraft();
-      setTargetClient(null);
       setNotice({ type: "info", title: "Готово", message: "Заказ оформлен" });
       navigate("/catalog");
     } catch (error) {
@@ -97,11 +82,13 @@ function App() {
         )}
         <Routes>
           <Route path="/" element={<Navigate to="/catalog" replace />} />
-          <Route path="/catalog" element={<Catalog user={user} />} />
+          <Route path="/catalog" element={<Catalog />} />
           <Route path="/login" element={<Login onLogin={handleLogin} />} />
           <Route
             path="/product/:id"
-            element={<ProductDetail user={user} onAddToDraft={addToDraft} />}
+            element={
+              <ProductDetailRoute user={user} onAddToDraft={addToDraft} />
+            }
           />
           <Route
             path="/cart"
@@ -109,12 +96,10 @@ function App() {
               <Cart
                 items={draftItems}
                 user={user}
-                targetClient={targetClient}
                 onRemoveItem={removeFromDraft}
                 onClear={clearDraft}
                 onConfirm={handleConfirm}
                 confirming={confirming}
-                onResetTargetClient={() => setTargetClient(null)}
               />
             }
           />
@@ -122,13 +107,7 @@ function App() {
             path="/orders"
             element={
               user ? (
-                <Orders
-                  user={user}
-                  onStartOrderForClient={(c) => {
-                    setTargetClient(c);
-                    navigate("/catalog");
-                  }}
-                />
+                <Orders key={user.id} user={user} />
               ) : (
                 <Navigate to="/login" replace />
               )
@@ -139,4 +118,5 @@ function App() {
     </>
   );
 }
+
 export default App;

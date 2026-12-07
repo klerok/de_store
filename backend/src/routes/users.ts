@@ -6,7 +6,6 @@ const router = Router();
 
 router.use(requireUser);
 
-// GET /api/users — менеджер и админ видят список (для оформления заказа на клиента)
 router.get("/", async (req, res) => {
   try {
     const { user } = req as unknown as AuthedRequest;

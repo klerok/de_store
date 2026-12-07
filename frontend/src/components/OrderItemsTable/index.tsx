@@ -30,8 +30,8 @@ export default function OrderItemsTable({
             </td>
             <td>{item.size}</td>
             <td>{item.quantity}</td>
-            <td>{item.unit_price}</td>
-            <td>{item.quantity * item.unit_price}</td>
+            <td>{item.unit_price} ₽</td>
+            <td>{item.quantity * item.unit_price} ₽</td>
             {onRemoveItem && (
               <td className={styles.textRight}>
                 <button

@@ -4,6 +4,7 @@ import { Product } from "../models";
 import { getProductDiscount } from "../utils/discount";
 
 const router = Router();
+const LOW = 3;
 
 async function serializeProduct(product: Product) {
   const json = product.toJSON() as any;
@@ -36,8 +37,8 @@ async function serializeProduct(product: Product) {
     image: json.image ?? "",
     variants,
     totalStock,
-    stockLabel: totalStock > 5 ? "много" : "мало",
-    isLowStock: totalStock <= 3,
+    stockLabel: totalStock > LOW ? "много" : "мало",
+    isLowStock: totalStock <= LOW,
     discountPercent,
     discountedPrice: Math.round(finalPrice),
   };
@@ -57,6 +58,7 @@ router.get("/", async (req, res) => {
         [Op.or]: [
           { name: { [Op.iLike]: `%${search}%` } },
           { description: { [Op.iLike]: `%${search}%` } },
+          { manufacturer_name: { [Op.iLike]: `%${search}%` } },
         ],
       });
     }
@@ -67,10 +69,7 @@ router.get("/", async (req, res) => {
 
     const products = await Product.findAll({
       where,
-      include: [
-        { association: "category" },
-        { association: "variants" },
-      ],
+      include: [{ association: "category" }, { association: "variants" }],
       order: [["id", "ASC"]],
     });
 
@@ -96,10 +95,7 @@ router.get("/", async (req, res) => {
 router.get("/:id", async (req, res) => {
   try {
     const product = await Product.findByPk(req.params.id, {
-      include: [
-        { association: "category" },
-        { association: "variants" },
-      ],
+      include: [{ association: "category" }, { association: "variants" }],
     });
 
     if (!product) {
